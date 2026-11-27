@@ -1,1 +1,10 @@
-
+@"
+*
+!.gitignore
+!README.md
+!Dockerfile
+!railway.toml
+!requirements.txt
+!victor_bot/
+!victor_bot/**
+"@ | Set-Content -Path .gitignore -Encoding UTF8
