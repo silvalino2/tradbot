@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ﻿*
 !.gitignore
 !README.md
@@ -6,3 +7,39 @@
 !requirements.txt
 !victor_bot/
 !victor_bot/**
+=======
+@"
+*
+!.gitignore
+!README.md
+!Dockerfile
+!railway.toml
+!requirements.txt
+!victor_bot/
+!victor_bot/**
+>>>>>>> e2711541034d80787eebd7507d2737f912b24c23
+!.gitignore
+!README.md
+!Dockerfile
+!railway.toml
+!requirements.txt
+!victor_bot/
+!victor_bot/*
+!.gitignore
+!README.md
+!Dockerfile
+!railway.toml
+!requirements.txt
+!victor_bot/
+!victor_bot/***
+!.gitignore
+!README.md
+!Dockerfile
+!railway.toml
+!requirements.txt
+!victor_bot/
+!victor_bot/**
+<<<<<<< HEAD
+=======
+"@ | Set-Content -Path .gitignore -Encoding UTF8
+>>>>>>> e2711541034d80787eebd7507d2737f912b24c23
