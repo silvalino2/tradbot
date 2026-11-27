@@ -14,6 +14,7 @@ from victor_bot.execution.ctrader_adapter import CTraderBrokerAdapter
 from victor_bot.execution.paper_adapter import PaperBrokerAdapter
 from victor_bot.storage.db import TradeDatabase
 
+app = FastAPI(title="Victor Protocol XAUUSD Bot", version="1.0.0")
 settings = Settings()
 db = TradeDatabase(settings.database_url)
 broker = CTraderBrokerAdapter(settings) if settings.victor_mode == "live" else PaperBrokerAdapter(settings)
