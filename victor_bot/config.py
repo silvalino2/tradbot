@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     )
 
     # === Mode & Deployment ===
-    victor_mode: str = Field(default="live", alias="VICTOR_MODE")  # paper | live
+    victor_mode: str = Field(default="paper", alias="VICTOR_MODE")  # paper | live
     victor_log_level: str = Field(default="INFO", alias="VICTOR_LOG_LEVEL")
     database_url: str = Field(default="sqlite:///./victor_bot.db", alias="DATABASE_URL")
     victor_api_key: str = Field(default="", alias="VICTOR_API_KEY")
