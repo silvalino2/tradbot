@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Victor Bot Dashboard</title>
+    <style>
+        body {font-family: Arial, sans-serif; margin: 2rem;}
+        .card {border: 1px solid #ddd; padding: 1rem; margin-bottom: 1rem; border-radius: 4px;}
+        .title {font-weight: bold; margin-bottom: 0.5rem;}
+        .value {font-size: 1.2rem;}
+    </style>
+</head>
+<body>
+    <h1>Victor Bot Dashboard – {{ status.symbol }}</h1>
+    <div class="card">
+        <div class="title">Mode</div>
+        <div class="value">{{ status.mode }}</div>
+    </div>
+    <div class="card">
+        <div class="title">Paused</div>
+        <div class="value">{{ "Yes" if status.paused else "No" }}</div>
+    </div>
+    <div class="card">
+        <div class="title">Current Balance (USD)</div>
+        <div class="value">${{ "{:.2f}".format(status.balance) }}</div>
+    </div>
+    <h2>Performance Summary</h2>
+    <div class="card">
+        <div class="title">Trades Executed</div>
+        <div class="value">{{ summary.trades }}</div>
+    </div>
+    <div class="card">
+        <div class="title">Win %</div>
+        <div class="value">{{ summary.win_percent }}%</div>
+    </div>
+    <div class="card">
+        <div class="title">Net PnL</div>
+        <div class="value">${{ "{:.2f}".format(summary.net_pnl) }}</div>
+    </div>
+    <div class="card">
+        <div class="title">Profit Factor</div>
+        <div class="value">{{ summary.profit_factor if summary.profit_factor is not none else "N/A" }}</div>
+    </div>
+</body>
+</html>
