@@ -1,45 +1,30 @@
-<<<<<<< HEAD
-﻿*
-!.gitignore
-!README.md
-!Dockerfile
-!railway.toml
-!requirements.txt
-!victor_bot/
-!victor_bot/**
-=======
-@"
+# Ignore everything by default
 *
+
+# Allow project files
 !.gitignore
 !README.md
 !Dockerfile
 !railway.toml
 !requirements.txt
+!.env.example
+
+# Allow source code
 !victor_bot/
 !victor_bot/**
->>>>>>> e2711541034d80787eebd7507d2737f912b24c23
-!.gitignore
-!README.md
-!Dockerfile
-!railway.toml
-!requirements.txt
-!victor_bot/
-!victor_bot/*
-!.gitignore
-!README.md
-!Dockerfile
-!railway.toml
-!requirements.txt
-!victor_bot/
-!victor_bot/***
-!.gitignore
-!README.md
-!Dockerfile
-!railway.toml
-!requirements.txt
-!victor_bot/
-!victor_bot/**
-<<<<<<< HEAD
-=======
-"@ | Set-Content -Path .gitignore -Encoding UTF8
->>>>>>> e2711541034d80787eebd7507d2737f912b24c23
+
+# Allow frontend
+!frontend/
+!frontend/**
+
+# Allow tests & scripts
+!tests/
+!tests/**
+!scripts/
+!scripts/**
+
+# Always ignore compiled / cache files
+__pycache__/
+*.pyc
+*.pyo
+*.db

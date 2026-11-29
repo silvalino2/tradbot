@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Victor Bot – Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #1a1d27;
+      --border: #2a2d3a;
+      --accent: #00c896;
+      --accent-dim: #00c89633;
+      --red: #ff4d6a;
+      --red-dim: #ff4d6a33;
+      --text: #e4e6ef;
+      --muted: #8b8fa3;
+      --gold: #f0b90b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .header h1 {
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .header h1 span { color: var(--gold); }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .badge-green { background: var(--accent-dim); color: var(--accent); }
+    .badge-red   { background: var(--red-dim);    color: var(--red); }
+    .badge-muted { background: #2a2d3a;           color: var(--muted); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+    .card-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+    .card-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+    .card-value.green { color: var(--accent); }
+    .card-value.red   { color: var(--red); }
+    .card-value.gold  { color: var(--gold); }
+
+    .section-title {
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .trades-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .trades-table th,
+    .trades-table td {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .trades-table th {
+      color: var(--muted);
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+    }
+    .trades-table tr:last-child td { border-bottom: none; }
+
+    .controls {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 0.5rem 1.25rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-green { background: var(--accent); color: #000; }
+    .btn-red   { background: var(--red);    color: #fff; }
+    .btn-muted { background: var(--border); color: var(--text); }
+
+    .error-banner {
+      background: var(--red-dim);
+      color: var(--red);
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .refresh-info {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-top: 2rem;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 1rem; }
+      .card-value { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="error" class="error-banner"></div>
+
+  <div class="header">
+    <h1>⚡ Victor Bot <span>XAUUSD</span></h1>
+    <div class="controls">
+      <button class="btn btn-green" onclick="doAction('resume')">▶ Resume</button>
+      <button class="btn btn-muted" onclick="doAction('pause')">⏸ Pause</button>
+      <button class="btn btn-red"   onclick="if(confirm('Activate kill switch?')) doAction('kill-switch')">🛑 Kill Switch</button>
+    </div>
+  </div>
+
+  <!-- Status cards -->
+  <div class="grid">
+    <div class="card">
+      <div class="card-label">Mode</div>
+      <div class="card-value" id="v-mode">—</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Symbol</div>
+      <div class="card-value gold" id="v-symbol">—</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Status</div>
+      <div id="v-paused">—</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Balance (USD)</div>
+      <div class="card-value" id="v-balance">—</div>
+    </div>
+  </div>
+
+  <!-- Performance summary -->
+  <div class="section-title">Performance Summary</div>
+  <div class="grid">
+    <div class="card">
+      <div class="card-label">Trades Executed</div>
+      <div class="card-value" id="v-trades">—</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Win Rate</div>
+      <div class="card-value" id="v-winrate">—</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Net PnL</div>
+      <div class="card-value" id="v-pnl">—</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Profit Factor</div>
+      <div class="card-value" id="v-pf">—</div>
+    </div>
+  </div>
+
+  <!-- Recent trades -->
+  <div class="section-title">Recent Trades</div>
+  <div style="overflow-x:auto; border-radius:12px;">
+    <table class="trades-table">
+      <thead>
+        <tr>
+          <th>Side</th>
+          <th>Lot</th>
+          <th>Entry</th>
+          <th>Close</th>
+          <th>PnL</th>
+          <th>Reason</th>
+          <th>Opened</th>
+        </tr>
+      </thead>
+      <tbody id="trades-body">
+        <tr><td colspan="7" style="text-align:center; color:var(--muted)">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="refresh-info">Auto-refreshes every 30 seconds · <span id="last-update">—</span></div>
+
+  <script>
+    // ---- Configuration ----
+    const API_KEY = "";  // set if you configured VICTOR_API_KEY
+    const headers = API_KEY ? {"X-API-Key": API_KEY} : {};
+
+    function $(id) { return document.getElementById(id); }
+
+    function fmt(n, d=2) {
+      if (n == null) return "N/A";
+      return Number(n).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
+    }
+
+    function showError(msg) {
+      const el = $("error");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 8000);
+    }
+
+    async function loadDashboard() {
+      try {
+        const [statusRes, summaryRes, tradesRes] = await Promise.all([
+          fetch("/api/status",  {headers}),
+          fetch("/api/summary", {headers}),
+          fetch("/api/trades?limit=10", {headers}),
+        ]);
+
+        if (!statusRes.ok || !summaryRes.ok || !tradesRes.ok) {
+          showError("API error – check that the bot is running and the API key is correct.");
+          return;
+        }
+
+        const status  = await statusRes.json();
+        const summary = await summaryRes.json();
+        const trades  = await tradesRes.json();
+
+        // Status cards
+        $("v-mode").textContent   = status.mode;
+        $("v-symbol").textContent = status.symbol;
+        $("v-balance").textContent = "$" + fmt(status.balance);
+        $("v-balance").className  = "card-value " + (status.balance >= 10000 ? "green" : "red");
+
+        const pausedEl = $("v-paused");
+        if (status.risk_state && status.risk_state.kill_switch_active) {
+          pausedEl.innerHTML = '<span class="badge badge-red">KILL SWITCH</span>';
+        } else if (status.paused) {
+          pausedEl.innerHTML = '<span class="badge badge-red">Paused</span>';
+        } else {
+          pausedEl.innerHTML = '<span class="badge badge-green">Running</span>';
+        }
+
+        // Summary cards
+        $("v-trades").textContent  = summary.trades ?? 0;
+        $("v-winrate").textContent = (summary.win_percent ?? 0) + "%";
+        const pnl = summary.net_pnl ?? 0;
+        $("v-pnl").textContent = "$" + fmt(pnl);
+        $("v-pnl").className   = "card-value " + (pnl >= 0 ? "green" : "red");
+        $("v-pf").textContent   = summary.profit_factor != null ? fmt(summary.profit_factor) : "N/A";
+
+        // Trades table
+        const tbody = $("trades-body");
+        if (trades.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted)">No trades yet</td></tr>';
+        } else {
+          tbody.innerHTML = trades.map(t => {
+            const pnlColor = t.realized_pnl >= 0 ? "green" : "red";
+            const opened = t.opened_at ? new Date(t.opened_at).toLocaleString() : "—";
+            return `<tr>
+              <td>${t.side}</td>
+              <td>${t.lot_size}</td>
+              <td>$${fmt(t.entry_price)}</td>
+              <td>${t.close_price != null ? "$" + fmt(t.close_price) : "—"}</td>
+              <td style="color:var(--${pnlColor})">$${fmt(t.realized_pnl)}</td>
+              <td>${t.close_reason || "—"}</td>
+              <td>${opened}</td>
+            </tr>`;
+          }).join("");
+        }
+
+        $("last-update").textContent = "Last update: " + new Date().toLocaleTimeString();
+        $("error").style.display = "none";
+
+      } catch (e) {
+        showError("Could not reach the API: " + e.message);
+      }
+    }
+
+    async function doAction(action) {
+      try {
+        const res = await fetch("/api/" + action, {method: "POST", headers});
+        const data = await res.json();
+        if (!res.ok) { showError(data.detail || "Action failed"); return; }
+        loadDashboard();
+      } catch (e) {
+        showError("Action failed: " + e.message);
+      }
+    }
+
+    // Initial load + auto-refresh every 30s
+    loadDashboard();
+    setInterval(loadDashboard, 30000);
+  </script>
+</body>
+</html>
